@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Upload, Activity, ShieldCheck, MapPin, BarChart3, AlertTriangle, CheckCircle2 } from 'lucide-react';
-
+import axios from 'axios';
 const App = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisComplete, setAnalysisComplete] = useState(false);
@@ -24,12 +24,24 @@ const App = () => {
         setStep(currentStep);
       } else {
         clearInterval(interval);
-        setTimeout(() => {
-          setAnalyzing(false);
-          setAnalysisComplete(true);
-        }, 800);
+        setAnalysisComplete(true);
+        setAnalyzing(false);
+
+        // --- NEW: CONNECTING TO YOUR LIVE RENDER BACKEND ---
+        const BACKEND_URL = "https://kirana-backend-0kz3.onrender.com/api/status";
+        
+        axios.get(BACKEND_URL)
+          .then(response => {
+            console.log("Full-Stack Connection Success:", response.data);
+            alert("Backend Verified: " + response.data);
+          })
+          .catch(error => {
+            console.error("Backend Connection Error:", error);
+            alert("Note: Backend is waking up from sleep. Please wait 30 seconds and try again.");
+          });
+        // ---------------------------------------------------
       }
-    }, 1200);
+    }, 800);
   };
 
   return (
